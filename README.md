@@ -1,4 +1,4 @@
-# SENTINEL // Bug Bounty Automation & SecOps Dashboard
+# HackPilot // Bug Bounty Automation & SecOps Dashboard
 
 Minimalist, ultra-dark (`#09090b`) modular ES-module web application with a monospace developer aesthetic (Vercel / Linear dark mode). Zero runtime dependencies and no build step required.
 
