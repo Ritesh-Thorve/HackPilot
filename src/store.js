@@ -133,6 +133,22 @@ export function addCandidate({ bugType, reqId, status, rawRequest, rawResponse, 
   return newLead;
 }
 
+export function addHackbotLeads(incomingLeads) {
+  const knownIds = new Set(state.leads.map((lead) => lead.id));
+  const newLeads = incomingLeads
+    .filter((lead) => {
+      if (knownIds.has(lead.id)) return false;
+      knownIds.add(lead.id);
+      return true;
+    })
+    .map((lead) => deepClone(lead));
+  if (!newLeads.length) return 0;
+  state.leads.unshift(...newLeads);
+  persist();
+  notify();
+  return newLeads.length;
+}
+
 export function promoteLead(leadId, details) {
   const lead = state.leads.find((l) => l.id === leadId);
   if (!lead) return null;
@@ -153,7 +169,7 @@ export function promoteLead(leadId, details) {
     rootCause: `Promoted from Caido lead ${lead.caidoRequestId}. Missing server-side validation or access control on ${lead.method} ${lead.endpoint}.`,
     impact: details.impact,
     remediation: details.remediation || 'Enforce server-side validation and authorization checks.',
-    steps: [
+    steps: details.steps || [
       `Replay Caido request ${lead.caidoRequestId} against ${lead.target}.`,
       `Send ${lead.method} ${lead.endpoint} with the captured payload.`,
       `Observe unexpected HTTP ${parsedRes.statusCode} ${parsedRes.statusText} confirming the issue.`

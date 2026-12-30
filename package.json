@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Minimalist ultra-dark modular security operations and bug bounty automation dashboard.",
   "scripts": {
-    "dev": "python3 -m http.server 8000",
-    "test": "node --test tests/utils.test.mjs"
+    "dev": "node server.js",
+    "test": "node --test tests/*.test.mjs"
   }
 }

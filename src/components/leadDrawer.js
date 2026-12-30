@@ -40,7 +40,9 @@ export function openLeadDrawer(leadId) {
 
   document.getElementById('lead-drawer-title').textContent = lead.endpoint;
   document.getElementById('ld-subtitle').textContent =
-    `${lead.suspectedBug} · ${lead.target} · ${lead.timestamp || 'captured just now'}`;
+    `${lead.suspectedBug}${lead.severity ? ` · ${lead.severity}` : ''}` +
+    `${lead.confidence != null ? ` · ${Math.round(lead.confidence * 100)}% confidence` : ''}` +
+    ` · ${lead.target} · ${lead.timestamp || 'captured just now'}`;
 
   document.getElementById('ld-notes').innerHTML =
     `<strong>triage note</strong>${escapeHtml(lead.notes || 'No automated triage notes attached.')}`;
@@ -59,8 +61,9 @@ export function openLeadDrawer(leadId) {
   const resBadge = document.getElementById('ld-res-status');
   resBadge.textContent = `${parsedRes.statusCode} ${parsedRes.statusText}`.trim();
   resBadge.className = `http-status-badge ${statusBadgeClass(parsedRes.statusCode)}`;
-  document.getElementById('ld-res-timing').textContent =
-    `${lead.latencyMs || 120}ms · ${formatBytes(lead.rawResponse)}`;
+  document.getElementById('ld-res-timing').textContent = lead.latencyMs == null
+    ? formatBytes(lead.rawResponse)
+    : `${lead.latencyMs}ms · ${formatBytes(lead.rawResponse)}`;
   document.getElementById('ld-res-viewer').innerHTML = highlightHttp(
     lead.rawResponse,
     'res',

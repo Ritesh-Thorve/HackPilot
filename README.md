@@ -36,15 +36,18 @@ Minimalist, ultra-dark (`#09090b`) modular ES-module web application with a mono
 
 ## Quick Start
 
-Because native ES modules (`<script type="module">`) require HTTP rather than `file://`, start a local static server:
+Because native ES modules (`<script type="module">`) require HTTP rather than `file://`, start the local app server:
 
 ```bash
 npm run dev
-# or directly:
-python3 -m http.server 8000
 ```
 
 Then open `http://localhost:8000`.
+
+The server binds to `127.0.0.1` and provides a local JSON intake API for HackBot.
+See [skill.md](./skill.md) for the submission schema, endpoint, example, and
+pentest-data handling requirements. Submitted results are stored locally in
+`.hackpilot-data/` (excluded from Git).
 
 ## Run Unit Tests
 

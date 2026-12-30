@@ -11,8 +11,10 @@ import {
 } from '../src/utils/http.js';
 import { buildMarkdownReport } from '../src/utils/markdown.js';
 import {
+  addHackbotLeads,
   addCandidate,
   getDerivedMetrics,
+  getState,
   promoteLead,
   pruneCaidoDb,
   resetState,
@@ -119,4 +121,25 @@ test('store actions mutate KPIs cleanly and reset restores baseline', () => {
   assert.equal(getDerivedMetrics().totalFindings, 8);
   assert.equal(getDerivedMetrics().liveEng, 8);
   assert.equal(getDerivedMetrics().disk.freeGb, 34);
+});
+
+test('HackBot leads are imported once and retain structured evidence', () => {
+  resetState();
+  const incoming = {
+    id: 'hackbot-test-1',
+    target: 'app.example.test',
+    endpoint: '/api/profile',
+    method: 'GET',
+    suspectedBug: 'IDOR',
+    severity: 'medium',
+    rawRequest: 'GET /api/profile HTTP/1.1',
+    rawResponse: 'HTTP/1.1 200 OK',
+    steps: ['Request the authorized test profile.']
+  };
+  assert.equal(addHackbotLeads([incoming, incoming]), 1);
+  assert.equal(addHackbotLeads([incoming]), 0);
+  const imported = getState().leads.find((lead) => lead.id === incoming.id);
+  assert.equal(imported.severity, 'medium');
+  assert.deepEqual(imported.steps, incoming.steps);
+  resetState();
 });

@@ -3,7 +3,7 @@
    Wires reactive store, views, drawers, modals, tabs & keyboard shortcuts
    ========================================================================== */
 
-import { resetState, subscribe } from './store.js';
+import { addHackbotLeads, resetState, subscribe } from './store.js';
 import { showToast } from './utils/dom.js';
 import { bindMetricsEvents, renderMetrics } from './components/metrics.js';
 import { bindLeadsEvents, renderLeads, resetLeadsFilters } from './components/leadsView.js';
@@ -41,6 +41,8 @@ import {
 } from './components/modals.js';
 
 let activeTab = 'leads';
+let syncInFlight = false;
+let intakeUnavailableNotified = false;
 
 function switchTab(tabName) {
   activeTab = tabName;
@@ -105,6 +107,28 @@ function bindGlobalShortcuts() {
   });
 }
 
+async function syncHackbotLeads() {
+  if (syncInFlight) return;
+  syncInFlight = true;
+  try {
+    const response = await fetch('/api/leads', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HackPilot API returned HTTP ${response.status}`);
+    const payload = await response.json();
+    if (!Array.isArray(payload.leads)) throw new Error('HackPilot API returned an invalid lead list');
+    const added = addHackbotLeads(payload.leads);
+    if (added) showToast(`Received ${added} lead${added === 1 ? '' : 's'} from HackBot`);
+    intakeUnavailableNotified = false;
+  } catch (error) {
+    if (!intakeUnavailableNotified) {
+      console.error('Could not sync HackBot leads:', error);
+      showToast('Could not sync HackBot results. Check the local app server.', 'amber');
+      intakeUnavailableNotified = true;
+    }
+  } finally {
+    syncInFlight = false;
+  }
+}
+
 function init() {
   subscribe(renderAll);
 
@@ -149,6 +173,8 @@ function init() {
 
   bindGlobalShortcuts();
   renderAll();
+  syncHackbotLeads();
+  window.setInterval(syncHackbotLeads, 3000);
 }
 
 init();

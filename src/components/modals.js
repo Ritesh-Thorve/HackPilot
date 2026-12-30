@@ -69,18 +69,23 @@ export function openPromoteModal(leadId) {
     `Promoting ${lead.caidoRequestId} (${lead.method} ${lead.endpoint}) into Findings.`;
   document.getElementById('pm-title').value = `${lead.suspectedBug} on ${lead.endpoint.split('?')[0]}`;
   document.getElementById('pm-target').value = lead.target;
-  document.getElementById('pm-severity').value = isHigh ? 'high' : 'medium';
-  document.getElementById('pm-cwe').value = inferCwe(lead.suspectedBug);
+  document.getElementById('pm-severity').value =
+    lead.severity === 'high' || lead.severity === 'critical' || isHigh ? 'high' : 'medium';
+  document.getElementById('pm-cwe').value = lead.cwe || inferCwe(lead.suspectedBug);
   document.getElementById('pm-report-status').value = 'Proved - Not Sent';
   document.getElementById('pm-summary').value =
-    lead.notes || `Confirmed ${lead.suspectedBug} affecting ${lead.method} ${lead.endpoint} on ${lead.target}.`;
+    lead.summary ||
+    lead.notes ||
+    `Confirmed ${lead.suspectedBug} affecting ${lead.method} ${lead.endpoint} on ${lead.target}.`;
   document.getElementById('pm-impact').value =
+    lead.impact ||
     'Unauthorized access to sensitive internal resources, tenant data, or privileged state transitions.';
   document.getElementById('pm-remediation').value =
+    lead.remediation ||
     'Enforce strict server-side authorization checks, input allow-listing, and egress controls on the affected endpoint.';
   document.getElementById('pm-payload').value = parsedReq.body
-    ? `${lead.method} ${lead.endpoint}\n\n${parsedReq.body}`
-    : `${lead.method} ${lead.endpoint}`;
+    ? lead.payload || `${lead.method} ${lead.endpoint}\n\n${parsedReq.body}`
+    : lead.payload || `${lead.method} ${lead.endpoint}`;
 
   document.getElementById('promote-modal-backdrop').classList.remove('is-hidden');
 }
@@ -142,7 +147,8 @@ export function bindModalEvents({ onCandidateAdded, onLeadPromoted }) {
       summary: document.getElementById('pm-summary').value.trim(),
       impact: document.getElementById('pm-impact').value.trim(),
       remediation: document.getElementById('pm-remediation').value.trim(),
-      payload: document.getElementById('pm-payload').value.trim()
+      payload: document.getElementById('pm-payload').value.trim(),
+      steps: getState().leads.find((lead) => lead.id === promoteLeadId)?.steps
     });
     closePromoteModal();
     if (newFinding) {
