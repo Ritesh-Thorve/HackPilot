@@ -1,0 +1,95 @@
+/* ==========================================================================
+   SENTINEL // Design Tokens, Typography & Base Reset
+   Aesthetic: Pitch-black monospace developer UI (Vercel / Linear inspired)
+   ========================================================================== */
+
+:root {
+  --bg: #09090b;
+  --bg-elevated: #0c0c0e;
+  --bg-subtle: #111114;
+  --bg-hover: #141418;
+  --bg-input: #0a0a0c;
+
+  --border: #27272a;
+  --border-subtle: #1f1f23;
+  --border-hover: #3f3f46;
+  --border-amber: #78350f;
+
+  --text: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #71717a;
+  --text-dim: #52525b;
+
+  --high-bar: #b91c1c;
+  --high-text: #f87171;
+  --high-bg: rgba(127, 29, 29, 0.25);
+  --high-border: rgba(185, 28, 28, 0.55);
+
+  --medium-bar: #d97706;
+  --medium-text: #f59e0b;
+  --medium-bg: rgba(120, 53, 15, 0.25);
+  --medium-border: rgba(217, 119, 6, 0.5);
+
+  --ok: #10b981;
+  --ok-text: #34d399;
+  --ok-bg: rgba(6, 78, 59, 0.25);
+  --ok-border: rgba(16, 185, 129, 0.35);
+
+  --info-text: #7dd3fc;
+  --info-bg: rgba(12, 74, 110, 0.25);
+  --info-border: rgba(56, 189, 248, 0.35);
+
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular,
+    Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --radius: 4px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+.is-hidden {
+  display: none !important;
+}

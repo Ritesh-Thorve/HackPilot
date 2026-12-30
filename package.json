@@ -1,0 +1,11 @@
+{
+  "name": "sentinel-bounty-ops",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimalist ultra-dark modular security operations and bug bounty automation dashboard.",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "test": "node --test tests/utils.test.mjs"
+  }
+}

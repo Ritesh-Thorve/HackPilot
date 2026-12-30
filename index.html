@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SENTINEL // Bug Bounty Automation &amp; SecOps Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/layout.css" />
+  <link rel="stylesheet" href="styles/components.css" />
+  <link rel="stylesheet" href="styles/overlays.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimalist Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span class="brand-name">SENTINEL</span>
+        <span class="brand-sep">//</span>
+        <span class="brand-sub">bounty-ops</span>
+        <span class="env-pill">caido:8080</span>
+      </div>
+      <div class="topbar-right">
+        <span class="kbd-hint" title="Keyboard shortcuts">
+          <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> tabs
+          <span class="dot-sep">·</span>
+          <kbd>/</kbd> search
+          <span class="dot-sep">·</span>
+          <kbd>esc</kbd> close
+        </span>
+        <button id="btn-reset-demo" class="btn-ghost btn-xs" type="button" title="Restore default mock state">
+          reset state
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Top Section: 4-Column Metric Grid -->
+      <section class="metrics-grid" aria-label="Key Metrics">
+        <article class="metric-card" id="card-engagements" role="button" tabindex="0" data-jump-tab="engagements">
+          <div class="metric-label">ENGAGEMENTS</div>
+          <div class="metric-value" id="metric-engagements-value">23</div>
+          <div class="metric-sub" id="metric-engagements-sub">8 scans live</div>
+        </article>
+
+        <article class="metric-card" id="card-findings" role="button" tabindex="0" data-jump-tab="findings">
+          <div class="metric-label">FINDINGS</div>
+          <div class="metric-value" id="metric-findings-value">8</div>
+          <div class="metric-sub" id="metric-findings-sub">8 medium+</div>
+        </article>
+
+        <article class="metric-card metric-card-amber" id="card-awaiting" role="button" tabindex="0" data-jump-tab="findings-awaiting">
+          <div class="metric-label">AWAITING REPORT</div>
+          <div class="metric-value metric-value-amber" id="metric-awaiting-value">1</div>
+          <div class="metric-sub" id="metric-awaiting-sub">medium+ proved, not sent</div>
+        </article>
+
+        <article class="metric-card" id="card-disk" role="button" tabindex="0" data-jump-tab="engagements">
+          <div class="metric-label">DISK</div>
+          <div class="metric-value metric-value-lower" id="metric-disk-value">ok</div>
+          <div class="metric-sub" id="metric-disk-sub">OK: 34G free, Caido DB 40G.</div>
+        </article>
+      </section>
+
+      <!-- Middle Section: Full-Width Severity Mix Bar -->
+      <section class="severity-section" aria-label="Severity Mix">
+        <div class="severity-header">
+          <span class="section-label">SEVERITY MIX</span>
+          <span class="severity-total" id="severity-total-label">8 total</span>
+        </div>
+        <div class="severity-bar" id="severity-bar" role="img" aria-label="Severity breakdown bar">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="severity-legend" id="severity-legend">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Bottom Section: Interactive Workspace Tabs -->
+      <section class="workspace-section" aria-label="Workspace">
+        <div class="tab-bar" role="tablist">
+          <button
+            class="tab-btn is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-leads"
+            data-tab="leads"
+            type="button"
+          >
+            <span>Leads / Candidates</span>
+            <span class="tab-count" id="tab-count-leads">9</span>
+          </button>
+          <button
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-findings"
+            data-tab="findings"
+            type="button"
+          >
+            <span>Findings</span>
+            <span class="tab-count" id="tab-count-findings">8</span>
+          </button>
+          <button
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-engagements"
+            data-tab="engagements"
+            type="button"
+          >
+            <span>Engagements &amp; Caido DB</span>
+            <span class="tab-count" id="tab-count-engagements">23</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Leads / Candidates -->
+        <div class="tab-panel is-active" id="panel-leads" role="tabpanel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-wrap">
+                <span class="search-icon">/</span>
+                <input
+                  id="leads-search"
+                  class="input-text"
+                  type="text"
+                  placeholder="filter endpoint, method, bug type, req id..."
+                  autocomplete="off"
+                />
+              </div>
+              <div class="filter-group" id="leads-status-filters">
+                <button class="filter-chip is-active" data-status="all" type="button">all</button>
+                <button class="filter-chip" data-status="Unverified" type="button">unverified</button>
+                <button class="filter-chip" data-status="Analyzing" type="button">analyzing</button>
+                <button class="filter-chip" data-status="Promoted" type="button">promoted</button>
+                <button class="filter-chip" data-status="Dismissed" type="button">dismissed</button>
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <button id="btn-add-candidate" class="btn-primary" type="button">
+                + Add Candidate
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="leads-table">
+              <thead>
+                <tr>
+                  <th>Target / Endpoint</th>
+                  <th>Method</th>
+                  <th>Suspected Bug Type</th>
+                  <th>Caido Request ID</th>
+                  <th>Source</th>
+                  <th class="col-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="leads-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state is-hidden" id="leads-empty">
+            No matching candidate leads in this filter.
+          </div>
+        </div>
+
+        <!-- Tab 2: Findings -->
+        <div class="tab-panel" id="panel-findings" role="tabpanel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-wrap">
+                <span class="search-icon">/</span>
+                <input
+                  id="findings-search"
+                  class="input-text"
+                  type="text"
+                  placeholder="filter title, target, cwe, endpoint..."
+                  autocomplete="off"
+                />
+              </div>
+              <div class="filter-group" id="findings-sev-filters">
+                <button class="filter-chip is-active" data-sev="all" type="button">all sev</button>
+                <button class="filter-chip" data-sev="high" type="button">high</button>
+                <button class="filter-chip" data-sev="medium" type="button">medium</button>
+              </div>
+              <div class="filter-group" id="findings-report-filters">
+                <button class="filter-chip is-active" data-report="all" type="button">all status</button>
+                <button class="filter-chip" data-report="Proved - Not Sent" type="button">not sent</button>
+                <button class="filter-chip" data-report="Reported" type="button">reported</button>
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <span class="toolbar-meta" id="findings-summary-meta">8 findings · 1 awaiting report</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="findings-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Severity</th>
+                  <th>Target</th>
+                  <th>CWE</th>
+                  <th class="col-right">Report Status</th>
+                </tr>
+              </thead>
+              <tbody id="findings-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state is-hidden" id="findings-empty">
+            No findings match the current filter.
+          </div>
+        </div>
+
+        <!-- Tab 3: Engagements & Caido DB -->
+        <div class="tab-panel" id="panel-engagements" role="tabpanel">
+          <div class="db-strip">
+            <div class="db-strip-info">
+              <div class="db-strip-title-row">
+                <span class="section-label">CAIDO DB &amp; STORAGE</span>
+                <span class="db-status-pill" id="db-status-pill">OK</span>
+              </div>
+              <div class="db-strip-stats" id="db-strip-stats">
+                <span>caido.sqlite: <strong id="db-size-text">40G</strong></span>
+                <span class="dot-sep">·</span>
+                <span>free: <strong id="disk-free-text">34G</strong></span>
+                <span class="dot-sep">·</span>
+                <span>system: <strong id="disk-other-text">46G</strong></span>
+                <span class="dot-sep">·</span>
+                <span>total: <strong id="disk-total-text">120G</strong></span>
+              </div>
+              <div class="storage-bar" id="storage-bar" aria-label="Disk usage bar">
+                <div class="storage-seg storage-seg-caido" id="storage-seg-caido"></div>
+                <div class="storage-seg storage-seg-other" id="storage-seg-other"></div>
+                <div class="storage-seg storage-seg-free" id="storage-seg-free"></div>
+              </div>
+              <div class="storage-legend">
+                <span><i class="sq sq-amber"></i>caido db</span>
+                <span><i class="sq sq-zinc"></i>system / artifacts</span>
+                <span><i class="sq sq-emerald"></i>free space</span>
+              </div>
+            </div>
+            <div class="db-strip-actions">
+              <select id="prune-mode" class="input-select" aria-label="Prune strategy">
+                <option value="static">Prune static assets &amp; 404s (&gt;3d)</option>
+                <option value="old30">Archive traffic older than 30d</option>
+                <option value="vacuum">SQLite VACUUM &amp; WAL checkpoint</option>
+              </select>
+              <button id="btn-prune-db" class="btn-secondary" type="button">
+                Clean / Prune DB
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-wrap">
+                <span class="search-icon">/</span>
+                <input
+                  id="engagements-search"
+                  class="input-text"
+                  type="text"
+                  placeholder="filter program, scope, module..."
+                  autocomplete="off"
+                />
+              </div>
+              <div class="filter-group" id="engagements-status-filters">
+                <button class="filter-chip is-active" data-eng="all" type="button">all (23)</button>
+                <button class="filter-chip" data-eng="live" type="button">live (8)</button>
+                <button class="filter-chip" data-eng="idle" type="button">idle (15)</button>
+              </div>
+            </div>
+            <div class="toolbar-right">
+              <span class="toolbar-meta" id="engagements-last-prune">last prune: 6d ago</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table data-table-compact" id="engagements-table">
+              <thead>
+                <tr>
+                  <th>Engagement</th>
+                  <th>Platform</th>
+                  <th>Primary Scope</th>
+                  <th>Active Module</th>
+                  <th>DB Size</th>
+                  <th>Findings</th>
+                  <th>Last Seen</th>
+                  <th class="col-right">Scan State</th>
+                </tr>
+              </thead>
+              <tbody id="engagements-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty-state is-hidden" id="engagements-empty">
+            No engagements match the current filter.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Caido Traffic Inspector Drawer (Tab 1) -->
+  <div class="drawer-backdrop is-hidden" id="lead-drawer-backdrop">
+    <aside class="drawer drawer-wide" id="lead-drawer" role="dialog" aria-modal="true" aria-labelledby="lead-drawer-title">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <div class="drawer-meta-line">
+            <span class="method-badge" id="ld-method">GET</span>
+            <span class="req-id-tag" id="ld-req-id">REQ-000000</span>
+            <span class="source-tag" id="ld-source">agent</span>
+            <span class="status-pill" id="ld-status-pill">Unverified</span>
+          </div>
+          <h2 class="drawer-title" id="lead-drawer-title">/api/endpoint</h2>
+          <div class="drawer-subtitle" id="ld-subtitle">Suspected bug · target.example</div>
+        </div>
+        <div class="drawer-header-actions">
+          <button class="btn-ghost btn-xs" id="ld-prev" type="button" title="Previous lead">← prev</button>
+          <button class="btn-ghost btn-xs" id="ld-next" type="button" title="Next lead">next →</button>
+          <button class="btn-ghost btn-xs" id="ld-close" type="button" aria-label="Close inspector">✕ esc</button>
+        </div>
+      </div>
+
+      <div class="drawer-notes" id="ld-notes"></div>
+
+      <div class="split-pane">
+        <!-- Left Pane: Saved HTTP Request -->
+        <div class="http-pane">
+          <div class="http-pane-header">
+            <div class="http-pane-title">
+              <span class="pane-label">SAVED HTTP REQUEST</span>
+              <span class="pane-meta" id="ld-req-bytes">0 B</span>
+            </div>
+            <div class="http-pane-actions">
+              <button class="btn-ghost btn-xs" id="ld-req-pretty" type="button">pretty json</button>
+              <button class="btn-ghost btn-xs" id="ld-copy-raw-req" type="button">copy raw</button>
+              <button class="btn-secondary btn-xs" id="ld-copy-curl" type="button">Copy as cURL</button>
+            </div>
+          </div>
+          <pre class="http-viewer" id="ld-req-viewer"></pre>
+        </div>
+
+        <!-- Right Pane: Saved HTTP Response -->
+        <div class="http-pane">
+          <div class="http-pane-header">
+            <div class="http-pane-title">
+              <span class="pane-label">SAVED HTTP RESPONSE</span>
+              <span class="http-status-badge" id="ld-res-status">200 OK</span>
+              <span class="pane-meta" id="ld-res-timing">0ms · 0 B</span>
+            </div>
+            <div class="http-pane-actions">
+              <button class="btn-ghost btn-xs" id="ld-res-pretty" type="button">pretty json</button>
+              <button class="btn-ghost btn-xs" id="ld-copy-raw-res" type="button">copy raw</button>
+            </div>
+          </div>
+          <pre class="http-viewer" id="ld-res-viewer"></pre>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="drawer-footer-left">
+          <button class="btn-ghost btn-xs" id="ld-toggle-analyzing" type="button">Mark Analyzing</button>
+          <button class="btn-danger-ghost btn-xs" id="ld-dismiss" type="button">Dismiss Lead</button>
+        </div>
+        <div class="drawer-footer-right">
+          <button class="btn-ghost btn-xs is-hidden" id="ld-view-finding" type="button">Open Promoted Finding →</button>
+          <button class="btn-primary" id="ld-promote" type="button">Promote to Finding</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Vulnerability & Proof View Drawer (Tab 2) -->
+  <div class="drawer-backdrop is-hidden" id="finding-drawer-backdrop">
+    <aside class="drawer drawer-wide" id="finding-drawer" role="dialog" aria-modal="true" aria-labelledby="finding-drawer-title">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <div class="drawer-meta-line">
+            <span class="sev-badge" id="fd-sev-badge">HIGH</span>
+            <span class="cwe-tag" id="fd-cwe">CWE-639</span>
+            <span class="cvss-tag" id="fd-cvss">CVSS 8.1</span>
+            <span class="req-id-tag" id="fd-req-id">REQ-000000</span>
+            <span class="report-badge" id="fd-report-badge">Proved - Not Sent</span>
+          </div>
+          <h2 class="drawer-title" id="finding-drawer-title">Finding Title</h2>
+          <div class="drawer-subtitle" id="fd-subtitle">target.example · endpoint</div>
+        </div>
+        <div class="drawer-header-actions">
+          <button class="btn-ghost btn-xs" id="fd-prev" type="button">← prev</button>
+          <button class="btn-ghost btn-xs" id="fd-next" type="button">next →</button>
+          <button class="btn-ghost btn-xs" id="fd-close" type="button">✕ esc</button>
+        </div>
+      </div>
+
+      <div class="drawer-scroll-body">
+        <!-- Structured Details Grid -->
+        <div class="detail-grid">
+          <section class="detail-block">
+            <h3 class="detail-heading">SUMMARY</h3>
+            <p class="detail-text" id="fd-summary"></p>
+          </section>
+          <section class="detail-block">
+            <h3 class="detail-heading">ROOT CAUSE / AFFECTED ENDPOINT</h3>
+            <div class="endpoint-box" id="fd-endpoint"></div>
+            <p class="detail-text" id="fd-root-cause"></p>
+          </section>
+          <section class="detail-block">
+            <h3 class="detail-heading">IMPACT</h3>
+            <p class="detail-text" id="fd-impact"></p>
+          </section>
+          <section class="detail-block">
+            <h3 class="detail-heading">REMEDIATION</h3>
+            <p class="detail-text" id="fd-remediation"></p>
+          </section>
+        </div>
+
+        <!-- Proof of Concept Section -->
+        <section class="poc-section">
+          <div class="poc-header">
+            <span class="detail-heading">PROOF OF CONCEPT (POC)</span>
+            <div class="poc-mode-tabs">
+              <button class="filter-chip is-active" id="fd-poc-tab-diff" type="button">diff / evidence</button>
+              <button class="filter-chip" id="fd-poc-tab-traffic" type="button">full traffic</button>
+              <button class="filter-chip" id="fd-poc-tab-md" type="button">markdown preview</button>
+            </div>
+          </div>
+
+          <div id="fd-poc-steps-wrap" class="poc-steps-wrap">
+            <div class="poc-subhead">REPRODUCIBLE STEPS</div>
+            <ol class="poc-steps" id="fd-steps"></ol>
+            <div class="poc-subhead-row">
+              <span class="poc-subhead">EXACT EXPLOIT PAYLOAD</span>
+              <button class="btn-ghost btn-xs" id="fd-copy-payload" type="button">copy payload</button>
+            </div>
+            <pre class="code-box" id="fd-payload"></pre>
+          </div>
+
+          <!-- Diff View -->
+          <div id="fd-view-diff" class="poc-evidence-panel">
+            <div class="poc-subhead-row">
+              <span class="poc-subhead">VERIFIED CAIDO RESPONSE DIFF (baseline vs exploit)</span>
+              <span class="pane-meta" id="fd-diff-caption"></span>
+            </div>
+            <pre class="diff-viewer" id="fd-diff-viewer"></pre>
+          </div>
+
+          <!-- Full Traffic View -->
+          <div id="fd-view-traffic" class="poc-evidence-panel is-hidden">
+            <div class="split-pane split-pane-embedded">
+              <div class="http-pane">
+                <div class="http-pane-header">
+                  <span class="pane-label">POC REQUEST</span>
+                  <button class="btn-ghost btn-xs" id="fd-copy-curl" type="button">Copy as cURL</button>
+                </div>
+                <pre class="http-viewer" id="fd-poc-req-viewer"></pre>
+              </div>
+              <div class="http-pane">
+                <div class="http-pane-header">
+                  <span class="pane-label">POC RESPONSE</span>
+                  <span class="http-status-badge" id="fd-poc-res-status">200 OK</span>
+                </div>
+                <pre class="http-viewer" id="fd-poc-res-viewer"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Markdown Preview -->
+          <div id="fd-view-md" class="poc-evidence-panel is-hidden">
+            <pre class="code-box code-box-md" id="fd-md-preview"></pre>
+          </div>
+        </section>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="drawer-footer-left">
+          <span class="footer-hint" id="fd-discovered"></span>
+        </div>
+        <div class="drawer-footer-right">
+          <button class="btn-secondary" id="fd-toggle-sent" type="button">Mark as Sent</button>
+          <button class="btn-primary" id="fd-copy-md" type="button">Copy Markdown Report</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal: Add Candidate (Manual Caido Paste) -->
+  <div class="modal-backdrop is-hidden" id="add-modal-backdrop">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="add-modal-title">ADD CANDIDATE LEAD</h2>
+          <p class="modal-sub">Paste raw Caido HTTP Request &amp; Response to parse and queue for triage.</p>
+        </div>
+        <div class="modal-header-actions">
+          <button class="btn-ghost btn-xs" id="btn-load-sample" type="button">load sample</button>
+          <button class="btn-ghost btn-xs" id="add-modal-close" type="button">✕</button>
+        </div>
+      </div>
+      <form id="add-candidate-form" class="modal-body">
+        <div class="form-row-3">
+          <label class="field">
+            <span class="field-label">SUSPECTED BUG TYPE *</span>
+            <input id="ac-bug-type" class="input-text" type="text" placeholder="e.g. Blind SSRF / IDOR / XSS" required />
+          </label>
+          <label class="field">
+            <span class="field-label">CAIDO REQUEST ID</span>
+            <input id="ac-req-id" class="input-text" type="text" placeholder="auto-generated if blank" />
+          </label>
+          <label class="field">
+            <span class="field-label">INITIAL STATUS</span>
+            <select id="ac-status" class="input-select">
+              <option value="Unverified">Unverified</option>
+              <option value="Analyzing">Analyzing</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label class="field">
+            <span class="field-label">RAW HTTP REQUEST *</span>
+            <textarea
+              id="ac-raw-req"
+              class="input-textarea"
+              rows="10"
+              placeholder="POST /api/v1/export HTTP/1.1&#10;Host: app.target.com&#10;Authorization: Bearer eyJ...&#10;Content-Type: application/json&#10;&#10;{&quot;url&quot;:&quot;http://169.254.169.254/latest/meta-data/&quot;}"
+              required
+            ></textarea>
+          </label>
+          <label class="field">
+            <span class="field-label">RAW HTTP RESPONSE *</span>
+            <textarea
+              id="ac-raw-res"
+              class="input-textarea"
+              rows="10"
+              placeholder="HTTP/1.1 200 OK&#10;Content-Type: application/json&#10;&#10;{&quot;status&quot;:&quot;fetched&quot;,&quot;bytes&quot;:248}"
+              required
+            ></textarea>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">AGENT / TRIAGE NOTES</span>
+          <input id="ac-notes" class="input-text" type="text" placeholder="Why was this lead flagged?" />
+        </label>
+        <div class="parsed-preview" id="ac-parsed-preview">
+          Parser ready — paste a raw HTTP request to preview extracted target &amp; method.
+        </div>
+        <div class="modal-footer">
+          <button class="btn-ghost" id="add-modal-cancel" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Add to Leads</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Promote Candidate to Finding -->
+  <div class="modal-backdrop is-hidden" id="promote-modal-backdrop">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="promote-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="promote-modal-title">PROMOTE CANDIDATE TO FINDING</h2>
+          <p class="modal-sub" id="pm-sub">Moves verified evidence into Findings and updates dashboard KPIs.</p>
+        </div>
+        <button class="btn-ghost btn-xs" id="promote-modal-close" type="button">✕</button>
+      </div>
+      <form id="promote-form" class="modal-body">
+        <div class="form-row-2">
+          <label class="field">
+            <span class="field-label">FINDING TITLE *</span>
+            <input id="pm-title" class="input-text" type="text" required />
+          </label>
+          <label class="field">
+            <span class="field-label">TARGET *</span>
+            <input id="pm-target" class="input-text" type="text" required />
+          </label>
+        </div>
+        <div class="form-row-3">
+          <label class="field">
+            <span class="field-label">SEVERITY *</span>
+            <select id="pm-severity" class="input-select">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">CWE / CVSS</span>
+            <input id="pm-cwe" class="input-text" type="text" placeholder="CWE-918" />
+          </label>
+          <label class="field">
+            <span class="field-label">REPORT STATUS</span>
+            <select id="pm-report-status" class="input-select">
+              <option value="Proved - Not Sent">Proved - Not Sent</option>
+              <option value="Reported">Reported</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">SUMMARY *</span>
+          <textarea id="pm-summary" class="input-textarea" rows="2" required></textarea>
+        </label>
+        <div class="form-row-2">
+          <label class="field">
+            <span class="field-label">IMPACT *</span>
+            <textarea id="pm-impact" class="input-textarea" rows="2" required></textarea>
+          </label>
+          <label class="field">
+            <span class="field-label">REMEDIATION</span>
+            <textarea id="pm-remediation" class="input-textarea" rows="2"></textarea>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">EXPLOIT PAYLOAD / POC NOTE</span>
+          <textarea id="pm-payload" class="input-textarea" rows="2"></textarea>
+        </label>
+        <div class="modal-footer">
+          <button class="btn-ghost" id="promote-modal-cancel" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Confirm &amp; Promote</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
