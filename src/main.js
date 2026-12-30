@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // Application Entrypoint
+   HackPilot // Application Entrypoint
    Wires reactive store, views, drawers, modals, tabs & keyboard shortcuts
    ========================================================================== */
 

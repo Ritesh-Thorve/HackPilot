@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // Modals: Add Candidate & Promote to Finding
+   HackPilot // Modals: Add Candidate & Promote to Finding
    ========================================================================== */
 
 import { SAMPLE_RAW_REQUEST, SAMPLE_RAW_RESPONSE } from '../data/seed.js';

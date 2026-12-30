@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // DOM, Escaping, Clipboard & Toast Utilities
+   HackPilot // DOM, Escaping, Clipboard & Toast Utilities
    ========================================================================== */
 
 export function escapeHtml(str) {

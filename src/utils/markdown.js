@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // Bug Bounty Markdown Report Generator
+   HackPilot // Bug Bounty Markdown Report Generator
    Pure function (safe to import in Node unit tests)
    ========================================================================== */
 

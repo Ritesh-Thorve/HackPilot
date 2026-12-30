@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // Metrics Grid, Tab Counts & Severity Mix Bar Component
+   HackPilot // Metrics Grid, Tab Counts & Severity Mix Bar Component
    ========================================================================== */
 
 import { getDerivedMetrics } from '../store.js';

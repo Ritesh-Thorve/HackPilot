@@ -1,12 +1,12 @@
 /* ==========================================================================
-   SENTINEL // Reactive State Store & Domain Actions
+   HackPilot // Reactive State Store & Domain Actions
    Single source of truth with pub/sub notifications and localStorage sync
    ========================================================================== */
 
 import { INITIAL_STATE } from './data/seed.js';
 import { parseRawRequest, parseRawResponse, splitHttpMessage } from './utils/http.js';
 
-const STORAGE_KEY = 'sentinel_bounty_ops_v1';
+const STORAGE_KEY = 'HackPilot_bounty_ops_v1';
 
 function deepClone(obj) {
   return JSON.parse(JSON.stringify(obj));

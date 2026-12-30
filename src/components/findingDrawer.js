@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // Vulnerability & Proof View Drawer
+   HackPilot // Vulnerability & Proof View Drawer
    ========================================================================== */
 
 import { getState, toggleFindingReportStatus } from '../store.js';

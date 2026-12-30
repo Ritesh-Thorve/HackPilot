@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // HTTP Parser, Syntax Highlighter & cURL Generator
+   HackPilot // HTTP Parser, Syntax Highlighter & cURL Generator
    Pure functions (safe to import in Node unit tests without a DOM)
    ========================================================================== */
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // Seed Data & Sample Caido Traffic
+   HackPilot // Seed Data & Sample Caido Traffic
    Initial KPIs:
    - ENGAGEMENTS: 23 (8 scans live)
    - FINDINGS: 8 (8 medium+ => high 4, medium 4)
@@ -10,7 +10,7 @@
 export const SAMPLE_RAW_REQUEST = [
   'POST /api/v1/imports/fetch-url HTTP/1.1',
   'Host: studio.acme-cloud.example',
-  'User-Agent: Mozilla/5.0 (X11; Linux x86_64) Sentinel/2.4',
+  'User-Agent: Mozilla/5.0 (X11; Linux x86_64) HackPilot/2.4',
   'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c3JfOTEwMiJ9.DEMO_SIG',
   'Content-Type: application/json',
   'Accept: application/json',
@@ -51,7 +51,7 @@ export const INITIAL_STATE = {
       rawRequest: [
         'GET /api/v1/users/profile?user_id=108492 HTTP/1.1',
         'Host: api.acme-cloud.example',
-        'User-Agent: Mozilla/5.0 (X11; Linux x86_64) Sentinel/2.4',
+        'User-Agent: Mozilla/5.0 (X11; Linux x86_64) HackPilot/2.4',
         'Accept: application/json',
         'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDg0MDEiLCJyb2xlIjoidXNlciIsImlhdCI6MTczNTU3MjgwMH0.DEMO_SIG_REDACTED',
         'X-Client-Version: 4.12.0',

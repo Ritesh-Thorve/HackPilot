@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // Caido Traffic Inspector Split-Pane Drawer
+   HackPilot // Caido Traffic Inspector Split-Pane Drawer
    ========================================================================== */
 
 import { getState, setLeadStatus } from '../store.js';

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // Tab 3: Engagements & Caido DB View
+   HackPilot // Tab 3: Engagements & Caido DB View
    ========================================================================== */
 
 import { getState, pruneCaidoDb, toggleEngagementScan } from '../store.js';

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SENTINEL // Tab 1: Leads / Candidates View
+   HackPilot // Tab 1: Leads / Candidates View
    ========================================================================== */
 
 import { getState } from '../store.js';
